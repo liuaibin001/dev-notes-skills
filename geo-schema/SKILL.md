@@ -1,41 +1,37 @@
 ---
 name: geo-schema
-description: Schema.org structured data audit and generation optimized for AI discoverability — detect, validate, and generate JSON-LD markup
-version: 1.0.0
-author: geo-seo-claude
-tags: [geo, schema, structured-data, json-ld, entity-recognition, ai-discoverability]
+description: Audits and generates Schema.org structured data (JSON-LD) optimized for AI discoverability — detects existing markup, validates against Schema.org specs, identifies gaps, and produces ready-to-paste JSON-LD. Use when the user wants to audit, add, or fix schema markup, mentions structured data, JSON-LD, rich snippets, or entity recognition for AI search.
+allowed-tools: Read, Grep, Glob, Bash, WebFetch, Write
 ---
 
 # GEO Schema & Structured Data
 
-## Purpose
+Structured data is the primary machine-readable signal that tells AI systems what an entity IS and how it connects to other entities. A complete entity graph in JSON-LD dramatically increases citation probability across all AI search platforms.
 
-Structured data is the primary machine-readable signal that tells AI systems what an entity IS, what it does, and how it connects to other entities. While schema markup has traditionally been about earning Google rich results, its role in GEO is fundamentally different: **structured data is how AI models understand and trust your entity**. A complete entity graph in structured data dramatically increases citation probability across all AI search platforms.
+## Quick Start
 
-## How to Use This Skill
-
-1. Fetch the target page HTML using curl or WebFetch
-2. Detect all existing structured data (JSON-LD, Microdata, RDFa)
-3. Validate detected schemas against Schema.org specifications
-4. Identify missing recommended schemas based on business type
-5. Generate ready-to-use JSON-LD code blocks
-6. Output GEO-SCHEMA-REPORT.md
+1. [ ] Fetch target page HTML (curl or WebFetch)
+2. [ ] Detect all existing structured data (JSON-LD, Microdata, RDFa)
+3. [ ] Validate detected schemas against Schema.org specs
+4. [ ] Identify missing schemas based on business type (see schema selection table)
+5. [ ] Generate ready-to-use JSON-LD code blocks
+6. [ ] Output GEO-SCHEMA-REPORT.md with score
 
 ---
 
 ## Step 1: Detection
 
 ### Scan for JSON-LD
-Look for `<script type="application/ld+json">` blocks in the HTML. Parse each block as JSON. A page may contain multiple JSON-LD blocks — collect all of them.
+Look for `<script type="application/ld+json">` blocks. Parse each as JSON. A page may have multiple blocks — collect all.
 
 ### Scan for Microdata
-Look for elements with `itemscope`, `itemtype`, and `itemprop` attributes. Map the hierarchy of nested items. Note: Microdata is harder for AI crawlers to parse than JSON-LD. Flag a recommendation to migrate to JSON-LD if Microdata is the only format found.
+Look for `itemscope`, `itemtype`, `itemprop` attributes. If Microdata is the only format, flag migration to JSON-LD.
 
 ### Scan for RDFa
-Look for elements with `typeof`, `property`, and `vocab` attributes. Similar to Microdata — recommend migration to JSON-LD.
+Look for `typeof`, `property`, `vocab` attributes. Recommend migration to JSON-LD.
 
-### Priority Order
-JSON-LD is the **strongly recommended format** for GEO. Google, Bing, and AI platforms all process JSON-LD most reliably. If the site uses Microdata or RDFa exclusively, flag this as a high-priority migration.
+### Priority
+JSON-LD is **strongly recommended** for GEO. Google, Bing, and AI platforms all process it most reliably. If the site uses only Microdata or RDFa, flag as high-priority migration.
 
 ---
 
@@ -43,149 +39,29 @@ JSON-LD is the **strongly recommended format** for GEO. Google, Bing, and AI pla
 
 For each detected schema block, validate:
 
-1. **Valid JSON**: Is the JSON-LD syntactically valid? Check for trailing commas, unquoted keys, malformed strings.
-2. **Valid @type**: Does the `@type` match a recognized Schema.org type? Check against https://schema.org/docs/full.html.
-3. **Required Properties**: Does the schema include all required properties for its type? (See per-type requirements below.)
-4. **Recommended Properties**: Does the schema include recommended properties that increase AI discoverability?
-5. **sameAs Links**: Does the schema include `sameAs` properties linking to other platform presences?
-6. **URL Validity**: Do all URLs in the schema resolve (not 404)?
-7. **Nesting**: Is the schema properly nested (e.g., author inside Article, address inside Organization)?
-8. **Rendering Method**: Is the JSON-LD in the server-rendered HTML or injected via JavaScript? Per Google's December 2025 guidance, **JavaScript-injected structured data may face delayed processing**. Flag any schema that requires JS execution.
+1. **Valid JSON** — no trailing commas, unquoted keys, or malformed strings
+2. **Valid @type** — recognized Schema.org type
+3. **Required properties** — present for the type (see reference file)
+4. **Recommended properties** — GEO-enhancing properties included
+5. **sameAs links** — linking to other platform presences
+6. **URL validity** — all URLs resolve (not 404)
+7. **Nesting** — proper structure (author inside Article, address inside Organization)
+8. **Rendering method** — JSON-LD in server-rendered HTML, not JS-injected. Per Google's December 2025 guidance, JS-injected structured data may face delayed processing.
 
 ---
 
-## Step 3: Schema Types for GEO
+## Step 3: Schema Selection by Business Type
 
-### Organization (CRITICAL — every business site)
-Essential for entity recognition across all AI platforms. This is how AI models identify WHAT the business is.
+Choose schemas based on the site's business type. For full property requirements, see [references/schema-types.md](references/schema-types.md).
 
-**Required properties:**
-- `@type`: "Organization" (or subtype: Corporation, LocalBusiness, etc.)
-- `name`: Official business name
-- `url`: Official website URL
-- `logo`: URL to logo image (ImageObject preferred)
-
-**Recommended properties for GEO:**
-- `sameAs`: Array of ALL platform URLs (see sameAs strategy below)
-- `description`: 1-2 sentence description of the organization
-- `foundingDate`: ISO 8601 date
-- `founder`: Person schema
-- `address`: PostalAddress schema
-- `contactPoint`: ContactPoint with telephone, email, contactType
-- `areaServed`: Geographic area
-- `numberOfEmployees`: QuantitativeValue
-- `industry`: Text or DefinedTerm
-- `award`: Array of awards received
-- `knowsAbout`: Array of topics the organization is expert in (strong GEO signal)
-
-### LocalBusiness (for businesses with physical locations)
-Extends Organization. Critical for local AI search results and Google Gemini.
-
-**Additional required properties:**
-- `address`: Full PostalAddress
-- `telephone`: Phone number
-- `openingHoursSpecification`: Operating hours
-
-**Recommended for GEO:**
-- `geo`: GeoCoordinates (latitude, longitude)
-- `priceRange`: Price indicator
-- `aggregateRating`: AggregateRating schema
-- `review`: Array of Review schemas
-- `hasMap`: URL to Google Maps
-
-### Article + Author (CRITICAL for publishers)
-The Author schema is one of the strongest E-E-A-T signals for AI platforms.
-
-**Article required:**
-- `@type`: "Article" (or NewsArticle, BlogPosting, TechArticle)
-- `headline`: Article title
-- `datePublished`: ISO 8601
-- `dateModified`: ISO 8601 (critical for freshness signals)
-- `author`: Person or Organization schema
-- `publisher`: Organization schema with logo
-- `image`: Representative image
-
-**Author (Person) required for GEO:**
-- `name`: Full name
-- `url`: Author page URL on the site
-- `sameAs`: LinkedIn, Twitter, personal site, Google Scholar, ORCID
-- `jobTitle`: Professional title
-- `worksFor`: Organization schema
-- `knowsAbout`: Array of expertise areas
-- `alumniOf`: Educational institutions
-- `award`: Professional awards
-
-### Product (for e-commerce)
-**Required:**
-- `name`, `description`, `image`
-- `offers`: Offer with price, priceCurrency, availability
-- `brand`: Brand schema
-- `sku` or `gtin`/`mpn`
-
-**Recommended for GEO:**
-- `aggregateRating`: AggregateRating
-- `review`: Array of individual reviews
-- `category`: Product category
-- `material`, `weight`, `width`, `height` (where applicable)
-
-### FAQPage
-**Status as of 2024**: Google restricts FAQ rich results to government and health sites. However, the FAQPage schema still serves GEO purposes — AI platforms parse FAQ structured data for question-answer extraction. Implement it for AI readability even though rich results may not appear.
-
-**Structure:**
-- `@type`: "FAQPage"
-- `mainEntity`: Array of Question schemas, each with `acceptedAnswer` containing an Answer schema
-
-### SoftwareApplication (for SaaS)
-**Required:**
-- `name`, `description`
-- `applicationCategory`: e.g., "BusinessApplication"
-- `operatingSystem`: Supported platforms
-- `offers`: Pricing
-
-**Recommended for GEO:**
-- `aggregateRating`: User ratings
-- `featureList`: Array of features (strong citation signal)
-- `screenshot`: Screenshots
-- `softwareVersion`: Current version
-- `releaseNotes`: Link to changelog
-
-### WebSite + SearchAction (for sitelinks search box)
-**Structure:**
-```json
-{
-  "@type": "WebSite",
-  "name": "Site Name",
-  "url": "https://example.com",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": {
-      "@type": "EntryPoint",
-      "urlTemplate": "https://example.com/search?q={search_term_string}"
-    },
-    "query-input": "required name=search_term_string"
-  }
-}
-```
-
-### Person (standalone — for personal brands, authors, thought leaders)
-Use as a standalone schema on About/Bio pages. This builds the entity graph for individual expertise.
-
-**Required:** `name`, `url`
-**Recommended for GEO:** `sameAs`, `jobTitle`, `worksFor`, `knowsAbout`, `alumniOf`, `award`, `description`, `image`
-
-### speakable Property (for voice/AI assistants)
-The `speakable` property marks specific sections of content as particularly suitable for voice and AI assistant consumption. Add to Article or WebPage schemas.
-
-```json
-{
-  "@type": "Article",
-  "speakable": {
-    "@type": "SpeakableSpecification",
-    "cssSelector": [".article-summary", ".key-takeaway"]
-  }
-}
-```
-This signals to AI assistants which passages are the best candidates for citation or reading aloud.
+| Business Type | Required Schemas | Additional Recommended |
+|---|---|---|
+| Any business site | Organization, WebSite+SearchAction | BreadcrumbList on inner pages |
+| Local business | Organization, LocalBusiness, WebSite+SearchAction | FAQPage, BreadcrumbList |
+| Publisher / Blog | Organization, Article+Author, WebSite+SearchAction | speakable, FAQPage, Person, BreadcrumbList |
+| E-commerce | Organization, Product, WebSite+SearchAction | FAQPage, BreadcrumbList |
+| SaaS | Organization, SoftwareApplication, WebSite+SearchAction | FAQPage, BreadcrumbList |
+| Personal brand | Person, WebSite+SearchAction | Article+Author, speakable, BreadcrumbList |
 
 ---
 
@@ -193,8 +69,8 @@ This signals to AI assistants which passages are the best candidates for citatio
 
 | Schema | Status | Note |
 |---|---|---|
-| HowTo | Rich results deprecated Aug 2023 | Still useful for AI parsing, but do not promise rich results |
-| FAQPage | Restricted to govt/health Aug 2023 | Still useful for AI parsing (see above) |
+| HowTo | Rich results deprecated Aug 2023 | Still useful for AI parsing; do not promise rich results |
+| FAQPage | Restricted to govt/health Aug 2023 | Still useful for AI parsing |
 | SpecialAnnouncement | Deprecated 2023 | Was for COVID; remove if still present |
 | CourseInfo | Replaced by Course updates 2024 | Use updated Course schema properties |
 | VideoObject `contentUrl` | Changed behavior 2024 | Must point to actual video file, not page URL |
@@ -206,9 +82,9 @@ Flag any deprecated schemas found and recommend replacements.
 
 ## Step 5: sameAs Strategy (CRITICAL for Entity Recognition)
 
-The `sameAs` property is the single most important structured data property for GEO. It tells AI systems: "This entity on my website is the SAME entity as these profiles elsewhere." This creates the entity graph that AI platforms use to verify, trust, and cite sources.
+The `sameAs` property is the single most important structured data property for GEO. It tells AI systems: "This entity on my website is the SAME entity as these profiles elsewhere."
 
-### Recommended sameAs Links (in priority order)
+### Recommended sameAs Links (priority order)
 
 1. **Wikipedia article** — highest authority entity link
 2. **Wikidata item** — machine-readable entity identifier (e.g., `https://www.wikidata.org/wiki/Q12345`)
@@ -229,27 +105,27 @@ The `sameAs` property is the single most important structured data property for 
 1. Collect all known web presences for the entity
 2. Check that each URL resolves (not 404 or redirected)
 3. Verify the Organization/Person schema includes ALL of them
-4. Check that the information on each platform is consistent (name, description, founding date, etc.)
-5. Flag any platforms where the entity should have a presence but does not
+4. Check information consistency across platforms (name, description, founding date)
+5. Flag platforms where the entity should have a presence but does not
 
 ---
 
 ## Step 6: JSON-LD Generation
 
-Based on the detected business type, generate ready-to-paste JSON-LD blocks. Always generate:
+Based on detected business type, generate ready-to-paste JSON-LD. Always generate:
 
-1. **Organization or Person** (depending on entity type) — always
+1. **Organization or Person** — always
 2. **WebSite with SearchAction** — always for the homepage
 3. **Business-type-specific** — Article for publishers, Product for e-commerce, LocalBusiness for local, SoftwareApplication for SaaS
 4. **BreadcrumbList** — for any page deeper than homepage
 
 ### Generation Rules
-- Use the `@graph` pattern to include multiple schemas in one JSON-LD block
-- All URLs must be absolute (not relative)
+- Use `@graph` pattern for multiple schemas in one JSON-LD block
+- All URLs must be absolute
 - Include `@id` properties for cross-referencing between schemas
 - Use ISO 8601 for all dates
-- Include `speakable` on Article schemas with CSS selectors pointing to key content sections
-- Place JSON-LD in `<head>` section — NOT injected via JavaScript
+- Include `speakable` on Article schemas with CSS selectors pointing to key content
+- Place JSON-LD in `<head>` — NOT injected via JavaScript
 
 ### Template: Organization with Full GEO Signals
 ```json
@@ -319,7 +195,7 @@ Based on the detected business type, generate ready-to-paste JSON-LD blocks. Alw
 | Server-rendered (not JS-injected) | 10 | 10 if in HTML source, 5 if JS but in head, 0 if dynamic JS |
 | speakable property on articles | 5 | 5 if present, 0 if not |
 | Valid JSON + valid Schema.org types | 10 | 10 if no errors, 5 if minor issues, 0 if major errors |
-| knowsAbout property on Organization/Person | 5 | 5 if present with 3+ topics, 0 if missing |
+| knowsAbout on Organization/Person | 5 | 5 if present with 3+ topics, 0 if missing |
 | No deprecated schemas present | 5 | 5 if clean, 0 if deprecated schemas found |
 
 ---

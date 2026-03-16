@@ -1,24 +1,26 @@
 ---
 name: geo-technical
-description: Technical SEO audit with GEO-specific checks — crawlability, indexability, security, performance, SSR, and AI crawler access
-version: 1.0.0
-author: geo-seo-claude
-tags: [geo, technical-seo, core-web-vitals, ssr, crawlability, security, performance]
+description: >
+  Performs technical SEO audits with GEO-specific checks covering crawlability,
+  indexability, Core Web Vitals, SSR, page speed, and AI crawler access.
+  Scores 8 categories out of 100 and generates a structured audit report.
+  Use when the user wants a technical SEO audit, mentions crawlability,
+  Core Web Vitals, server-side rendering, page speed, or AI crawler access issues.
+allowed-tools: Read, Grep, Glob, Bash, WebFetch, Write
 ---
 
 # GEO Technical SEO Audit
 
-## Purpose
+Technical SEO is the foundation of both traditional search and AI search citation. This skill audits 8 categories of technical health with GEO-specific focus on **server-side rendering** (AI crawlers do not execute JavaScript) and **AI crawler access**.
 
-Technical SEO forms the foundation of both traditional search visibility and AI search citation. A technically broken site cannot be crawled, indexed, or cited by any platform. This skill audits 8 categories of technical health with specific attention to GEO requirements — most critically, **server-side rendering** (AI crawlers do not execute JavaScript) and **AI crawler access** (many sites inadvertently block AI crawlers in robots.txt).
+## Quick Start
 
-## How to Use This Skill
-
-1. Collect the target URL (homepage + 2-3 key inner pages)
-2. Fetch each page using curl/WebFetch to get raw HTML and HTTP headers
-3. Run through each of the 8 audit categories below
-4. Score each category using the rubric
-5. Generate GEO-TECHNICAL-AUDIT.md with results
+- [ ] Collect target URL (homepage + 2-3 key inner pages)
+- [ ] Fetch each page with curl/WebFetch for raw HTML and HTTP headers
+- [ ] Fetch robots.txt and XML sitemap
+- [ ] Run through all 8 audit categories
+- [ ] Score each category using rubrics below
+- [ ] Generate `GEO-TECHNICAL-AUDIT.md` with results
 
 ---
 
@@ -26,9 +28,8 @@ Technical SEO forms the foundation of both traditional search visibility and AI 
 
 ### 1.1 robots.txt Validity
 - Fetch `https://[domain]/robots.txt`
-- Check for syntactic validity: proper `User-agent`, `Allow`, `Disallow` directives
-- Check for common errors: missing User-agent, wildcards blocking important paths, Disallow: / blocking entire site
-- Verify XML sitemap is referenced: `Sitemap: https://[domain]/sitemap.xml`
+- Check syntax: proper `User-agent`, `Allow`, `Disallow` directives
+- Verify sitemap reference: `Sitemap: https://[domain]/sitemap.xml`
 
 ### 1.2 AI Crawler Access (CRITICAL for GEO)
 Check robots.txt for directives targeting these AI crawlers:
@@ -47,31 +48,25 @@ Check robots.txt for directives targeting these AI crawlers:
 | Bytespider | Bytespider | TikTok / ByteDance AI |
 | Applebot-Extended | Applebot-Extended | Apple Intelligence |
 
-**Scoring for AI crawler access:**
-- All major AI crawlers allowed: 5 points
-- Some blocked but Googlebot + Bingbot allowed: 3 points
-- GPTBot or PerplexityBot blocked: 1 point (significant GEO impact)
-- Googlebot blocked: 0 points (fatal)
+**Scoring:**
+- All major AI crawlers allowed: 5 pts
+- Some blocked but Googlebot + Bingbot allowed: 3 pts
+- GPTBot or PerplexityBot blocked: 1 pt (significant GEO impact)
+- Googlebot blocked: 0 pts (fatal)
 
-**Important nuance**: Blocking Google-Extended does NOT block Googlebot. Google-Extended only controls AI training data usage, not search indexing. However, blocking Google-Extended may reduce presence in AI Overviews. Recommend allowing Google-Extended unless there is a specific data licensing concern.
+**Note**: Blocking Google-Extended does NOT block Googlebot — it only controls AI training data usage. However, it may reduce presence in AI Overviews.
 
 ### 1.3 XML Sitemaps
-- Fetch sitemap (check robots.txt for location, or try `/sitemap.xml`, `/sitemap_index.xml`)
-- Validate XML syntax
-- Check for `<lastmod>` dates (should be present and accurate)
-- Count URLs — compare to expected number of indexable pages
-- Check for sitemap index if large site (50,000+ URLs per sitemap max)
-- Verify all sitemap URLs return 200 status codes (sample check)
+- Validate XML syntax and check for `<lastmod>` dates
+- Count URLs vs expected indexable pages
+- Verify sitemap URLs return 200 (sample check)
 
 ### 1.4 Crawl Depth
-- Homepage = depth 0. Check that all important pages are reachable within **3 clicks** (depth 3)
-- Pages at depth 4+ receive significantly less crawl budget and are less likely to be cited by AI
-- Check internal linking: are key content pages linked from the homepage or main navigation?
+- Important pages reachable within 3 clicks from homepage
+- Pages at depth 4+ get less crawl budget and fewer AI citations
 
 ### 1.5 Noindex Management
-- Check for `<meta name="robots" content="noindex">` on pages that SHOULD be indexed
-- Check for `X-Robots-Tag: noindex` HTTP headers
-- Common mistakes: noindex on paginated pages, category pages, or key landing pages
+- Check for erroneous `<meta name="robots" content="noindex">` or `X-Robots-Tag: noindex`
 
 **Category Scoring:**
 | Check | Points |
@@ -87,37 +82,27 @@ Check robots.txt for directives targeting these AI crawlers:
 ## Category 2: Indexability (12 points)
 
 ### 2.1 Canonical Tags
-- Every indexable page must have a `<link rel="canonical" href="...">` tag
-- Canonical must point to itself (self-referencing) for the authoritative version
-- Check for conflicting canonicals (canonical in HTML vs. HTTP header)
-- Check for canonical chains (A canonicals to B, B canonicals to C — should be A to C)
+- Every indexable page needs self-referencing `<link rel="canonical">`
+- No conflicting canonicals (HTML vs HTTP header) or canonical chains
 
 ### 2.2 Duplicate Content
-- Check for www vs. non-www (both should resolve, one should redirect)
-- Check for HTTP vs. HTTPS (HTTP should redirect to HTTPS)
-- Check for trailing slash consistency (pick one pattern and redirect the other)
-- Check for parameter-based duplicates (`?sort=price` creating duplicate pages)
+- www vs non-www, HTTP vs HTTPS, trailing slash — one must redirect to the other
+- Parameter-based duplicates handled
 
 ### 2.3 Pagination
-- If paginated content exists, check for `rel="next"` / `rel="prev"` (note: Google ignores these as of 2019, but Bing still uses them)
-- Preferred: use `rel="canonical"` on paginated pages pointing to a view-all page or the first page
-- Ensure paginated pages are not noindexed if they contain unique content
+- Check `rel="next"`/`rel="prev"` (Bing still uses these)
+- Paginated pages with unique content should not be noindexed
 
 ### 2.4 Hreflang (international sites)
-- Check for `<link rel="alternate" hreflang="xx">` tags
-- Validate: reciprocal hreflang (if page A points to page B, B must point back to A)
-- Validate: x-default fallback exists
-- Check for language/region code validity (ISO 639-1 / ISO 3166-1)
+- Reciprocal hreflang tags, x-default fallback, valid language/region codes
 
 ### 2.5 Index Bloat
-- Estimate number of indexed pages (check sitemap count, use `site:domain.com` estimate)
-- Compare indexed pages to actual valuable content pages
-- Flag if indexed pages significantly exceed content pages (index bloat from thin/duplicate/parameter pages)
+- Compare indexed page count to actual valuable content pages
 
 **Category Scoring:**
 | Check | Points |
 |---|---|
-| Canonical tags correct on all pages | 3 |
+| Canonical tags correct | 3 |
 | No duplicate content issues | 3 |
 | Pagination handled correctly | 2 |
 | Hreflang correct (if applicable) | 2 |
@@ -127,23 +112,9 @@ Check robots.txt for directives targeting these AI crawlers:
 
 ## Category 3: Security (10 points)
 
-### 3.1 HTTPS Enforcement
-- Site must load over HTTPS
-- HTTP must redirect to HTTPS (301 redirect)
-- No mixed content warnings (HTTP resources on HTTPS pages)
-- SSL/TLS certificate must be valid and not expired
+HTTPS enforcement, valid certificate, no mixed content, and security headers (HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy).
 
-### 3.2 Security Headers
-Check HTTP response headers for:
-
-| Header | Required Value | Purpose |
-|---|---|---|
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | Forces HTTPS |
-| `Content-Security-Policy` | Appropriate policy | Prevents XSS |
-| `X-Content-Type-Options` | `nosniff` | Prevents MIME sniffing |
-| `X-Frame-Options` | `DENY` or `SAMEORIGIN` | Prevents clickjacking |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` or stricter | Controls referrer data |
-| `Permissions-Policy` | Appropriate restrictions | Controls browser features |
+> Full checklist and header values: [references/standard-seo-checks.md](references/standard-seo-checks.md#category-3-security-10-points)
 
 **Category Scoring:**
 | Check | Points |
@@ -159,28 +130,9 @@ Check HTTP response headers for:
 
 ## Category 4: URL Structure (8 points)
 
-### 4.1 Clean URLs
-- URLs should be human-readable: `/blog/seo-guide` not `/blog?id=12345`
-- No session IDs in URLs
-- Lowercase only (no mixed case)
-- Hyphens for word separation (not underscores)
-- No special characters or encoded spaces
+Clean human-readable URLs, logical hierarchy, no redirect chains (max 1 hop), and proper parameter handling.
 
-### 4.2 Logical Hierarchy
-- URL path should reflect site architecture: `/category/subcategory/page`
-- Flat where appropriate — avoid unnecessarily deep nesting
-- Consistent pattern across the site
-
-### 4.3 Redirect Chains
-- Check for redirect chains (A redirects to B redirects to C)
-- Maximum 1 hop recommended (A redirects to C directly)
-- Check for redirect loops
-- All redirects should be 301 (permanent), not 302 (temporary), unless intentionally temporary
-
-### 4.4 Parameter Handling
-- URL parameters should not create duplicate indexable pages
-- Use canonical tags or `robots.txt` Disallow for parameter variations
-- Configure parameter handling in Google Search Console and Bing Webmaster Tools
+> Full checklist: [references/standard-seo-checks.md](references/standard-seo-checks.md#category-4-url-structure-8-points)
 
 **Category Scoring:**
 | Check | Points |
@@ -194,28 +146,9 @@ Check HTTP response headers for:
 
 ## Category 5: Mobile Optimization (10 points)
 
-### Critical Context
-As of **July 2024**, Google crawls ALL sites exclusively with mobile Googlebot. There is no desktop crawling. If your site does not work on mobile, it does not work for Google. Period.
+Responsive design, viewport meta tag, tap targets (48x48px min), legible fonts, and full content parity with desktop.
 
-### 5.1 Responsive Design
-- Check for `<meta name="viewport" content="width=device-width, initial-scale=1">`
-- Content must not require horizontal scrolling on mobile
-- No fixed-width layouts wider than viewport
-
-### 5.2 Tap Targets
-- Interactive elements (buttons, links) must be at least 48x48 CSS pixels
-- Minimum 8px spacing between tap targets
-- Check that navigation is usable on mobile
-
-### 5.3 Font Sizes
-- Base font size should be at least 16px
-- No text requiring zoom to read
-- Sufficient contrast ratio (WCAG AA: 4.5:1 for normal text, 3:1 for large text)
-
-### 5.4 Mobile Content Parity
-- All content visible on desktop must also be visible on mobile
-- No hidden content behind "read more" toggles that Googlebot cannot expand (though Google has improved at expanding these as of 2025)
-- Images and media must load on mobile
+> Full checklist: [references/standard-seo-checks.md](references/standard-seo-checks.md#category-5-mobile-optimization-10-points)
 
 **Category Scoring:**
 | Check | Points |
@@ -229,38 +162,23 @@ As of **July 2024**, Google crawls ALL sites exclusively with mobile Googlebot. 
 
 ## Category 6: Core Web Vitals (15 points)
 
-### 2026 Metrics and Thresholds
-Core Web Vitals use the **75th percentile** of real user data (field data) as the benchmark. Lab data is useful for debugging but field data determines the ranking signal.
+### Metrics and Thresholds (75th percentile field data)
 
-| Metric | Good | Needs Improvement | Poor | Notes |
-|---|---|---|---|---|
-| **LCP** (Largest Contentful Paint) | < 2.5s | 2.5s - 4.0s | > 4.0s | Measures loading — time until largest visible element renders |
-| **INP** (Interaction to Next Paint) | < 200ms | 200ms - 500ms | > 500ms | Replaced FID in March 2024. Measures ALL interactions, not just first |
-| **CLS** (Cumulative Layout Shift) | < 0.1 | 0.1 - 0.25 | > 0.25 | Measures visual stability — unexpected layout movements |
+| Metric | Good | Needs Improvement | Poor |
+|---|---|---|---|
+| **LCP** (Largest Contentful Paint) | < 2.5s | 2.5s - 4.0s | > 4.0s |
+| **INP** (Interaction to Next Paint) | < 200ms | 200ms - 500ms | > 500ms |
+| **CLS** (Cumulative Layout Shift) | < 0.1 | 0.1 - 0.25 | > 0.25 |
 
-### How to Assess Without CrUX Data
-When real user data is unavailable, estimate from page characteristics:
-- **LCP**: Check largest above-fold element. Is it an image (check size/format)? Is it text (check web font loading)? Server response time (TTFB)?
-- **INP**: Check for heavy JavaScript on page. Long tasks (>50ms) block interactivity. Check for third-party scripts.
-- **CLS**: Check for images without explicit width/height. Check for dynamically inserted content above the fold. Check for web fonts causing layout shift (FOUT/FOIT).
+### Estimating Without CrUX Data
+- **LCP**: Check largest above-fold element (image size/format, web font loading, TTFB)
+- **INP**: Check for heavy JS, long tasks (>50ms), third-party scripts
+- **CLS**: Check images without width/height, dynamically inserted above-fold content, font swap shifts
 
-### Common LCP Fixes
-1. Optimize hero images: WebP/AVIF format, correct sizing, preload with `<link rel="preload">`
-2. Reduce server response time (TTFB < 800ms)
-3. Eliminate render-blocking CSS/JS
-4. Preconnect to critical third-party origins
-
-### Common INP Fixes
-1. Break up long tasks (>50ms) into smaller chunks using `requestIdleCallback` or `scheduler.yield()`
-2. Reduce third-party JavaScript
-3. Use `content-visibility: auto` for off-screen content
-4. Debounce/throttle event handlers
-
-### Common CLS Fixes
-1. Always include `width` and `height` attributes on images and videos
-2. Reserve space for ads and embeds with CSS `aspect-ratio` or explicit dimensions
-3. Use `font-display: swap` with size-adjusted fallback fonts
-4. Avoid inserting content above existing content after page load
+### Common Fixes
+- **LCP**: Optimize hero images (WebP/AVIF, preload), reduce TTFB (<800ms), eliminate render-blocking resources
+- **INP**: Break long tasks (`scheduler.yield()`), reduce third-party JS, use `content-visibility: auto`
+- **CLS**: Always set image/video dimensions, reserve ad/embed space, use `font-display: swap` with size-adjusted fallbacks
 
 **Category Scoring:**
 | Check | Points |
@@ -273,38 +191,33 @@ When real user data is unavailable, estimate from page characteristics:
 
 ## Category 7: Server-Side Rendering (15 points) — CRITICAL FOR GEO
 
-### Why SSR Is Mandatory for AI Visibility
-AI crawlers (GPTBot, PerplexityBot, ClaudeBot, etc.) do **NOT execute JavaScript**. They fetch the raw HTML and parse it. If your content is rendered client-side by React, Vue, Angular, or any other JavaScript framework, AI crawlers see an empty page.
+AI crawlers (GPTBot, PerplexityBot, ClaudeBot, etc.) do **not execute JavaScript**. Client-rendered content is invisible to them.
 
-Even Googlebot, which does execute JavaScript, deprioritizes JS-rendered content due to the additional crawl budget required. Google processes JS rendering in a separate "rendering queue" that can delay indexing by days or weeks.
+### Detection
+1. Fetch with curl (no JS execution): `curl -s [URL]`
+2. If key content (headings, body text, product info) is missing from raw HTML, the site relies on client-side rendering
 
-### Detection Method
-1. Fetch the page with curl (no JavaScript execution): `curl -s [URL]`
-2. Compare the raw HTML to the rendered DOM (via browser)
-3. If key content (headings, paragraphs, product info, article text) is MISSING from the curl output, the site relies on client-side rendering
+### What to Check in Raw HTML
+- Main content text (article body, product descriptions)
+- H1/H2/H3 headings
+- JSON-LD structured data
+- Title, description, canonical, OG meta tags
+- Internal navigation links
 
-### What to Check
-- **Main content text**: Is the article body / product description / page content in the raw HTML?
-- **Headings**: Are H1, H2, H3 tags present in raw HTML?
-- **Navigation**: Is the main navigation server-rendered?
-- **Structured data**: Is JSON-LD in the raw HTML or injected by JavaScript?
-- **Meta tags**: Are title, description, canonical, OG tags in the raw HTML?
-- **Internal links**: Are navigation and content links in the raw HTML? (Critical for crawlability)
-
-### SSR Solutions to Recommend
+### SSR Solutions
 | Framework | SSR Solution |
 |---|---|
-| React | Next.js (SSR/SSG), Remix, Gatsby (SSG) |
-| Vue | Nuxt.js (SSR/SSG) |
+| React | Next.js, Remix, Gatsby (SSG) |
+| Vue | Nuxt.js |
 | Angular | Angular Universal |
 | Svelte | SvelteKit |
-| Generic | Prerender.io (prerendering service), Rendertron |
+| Generic | Prerender.io, Rendertron |
 
 ### Scoring Detail
-- All key content server-rendered: 15 points
-- Main content server-rendered but some elements JS-only: 10 points
-- Critical content requires JS (product info, article text): 5 points
-- Entire page is client-rendered (empty body in raw HTML): 0 points
+- All key content server-rendered: 15 pts
+- Main content SSR but some elements JS-only: 10 pts
+- Critical content requires JS: 5 pts
+- Entire page client-rendered (empty body): 0 pts
 
 **Category Scoring:**
 | Check | Points |
@@ -317,39 +230,29 @@ Even Googlebot, which does execute JavaScript, deprioritizes JS-rendered content
 
 ## Category 8: Page Speed & Server Performance (15 points)
 
-### 8.1 Time to First Byte (TTFB)
-- Target: **< 800ms** (ideally < 200ms)
-- Measure with curl: `curl -o /dev/null -s -w 'TTFB: %{time_starttransfer}s\n' [URL]`
-- If TTFB > 800ms: check server location, caching, database queries, CDN usage
+### 8.1 TTFB
+- Target: < 800ms (ideally < 200ms)
+- Measure: `curl -o /dev/null -s -w 'TTFB: %{time_starttransfer}s\n' [URL]`
 
 ### 8.2 Resource Optimization
-- Total page weight target: **< 2MB** (critical pages < 1MB)
-- Check for uncompressed resources (gzip/brotli compression should be enabled)
-- Check for unminified CSS and JavaScript
-- Check for unused CSS/JS (can represent 50%+ of downloaded bytes on many sites)
+- Total page weight < 2MB (critical pages < 1MB)
+- Gzip/brotli compression enabled
+- CSS and JS minified
 
 ### 8.3 Image Optimization
-- Check image formats: WebP or AVIF preferred over JPEG/PNG
-- Check for oversized images (images larger than display size)
-- Check for lazy loading: images below fold should have `loading="lazy"`
-- Check for explicit dimensions (width/height attributes prevent CLS)
-- Above-fold images should NOT be lazy loaded (harms LCP)
+- WebP/AVIF preferred; images sized to display dimensions
+- Below-fold images: `loading="lazy"`; above-fold images: do NOT lazy load
+- Explicit width/height attributes to prevent CLS
 
-### 8.4 Code Splitting and Lazy Loading
-- JavaScript should be code-split so each page only loads what it needs
-- Check for large JavaScript bundles (> 200KB compressed is a warning, > 500KB is critical)
-- Third-party scripts should load asynchronously (`async` or `defer`)
-- Check for render-blocking resources in `<head>`
+### 8.4 JavaScript
+- Code-split per page; bundles < 200KB compressed (> 500KB is critical)
+- Third-party scripts load with `async` or `defer`
+- No render-blocking resources in `<head>`
 
-### 8.5 Caching
-- Check `Cache-Control` headers on static resources (images, CSS, JS)
-- Static assets should have long cache times: `max-age=31536000` (1 year) with content-hashed filenames
-- HTML pages should have shorter cache or `no-cache` with validation (`ETag` or `Last-Modified`)
-
-### 8.6 CDN Usage
-- Check if static resources are served from a CDN (different domain or CDN-specific headers)
-- For global audience, CDN is critical for consistent performance
-- Check for CDN-specific headers: `CF-Ray` (Cloudflare), `X-Cache` (AWS CloudFront), `X-Served-By` (Fastly)
+### 8.5 Caching & CDN
+- Static assets: `Cache-Control: max-age=31536000` with content-hashed filenames
+- HTML: short cache or `no-cache` with ETag/Last-Modified validation
+- CDN headers to check: `CF-Ray` (Cloudflare), `X-Cache` (CloudFront), `X-Served-By` (Fastly)
 
 **Category Scoring:**
 | Check | Points |
@@ -357,7 +260,7 @@ Even Googlebot, which does execute JavaScript, deprioritizes JS-rendered content
 | TTFB < 800ms | 3 |
 | Page weight < 2MB | 2 |
 | Images optimized (format, size, lazy) | 3 |
-| JS bundles reasonable (< 200KB compressed) | 2 |
+| JS bundles < 200KB compressed | 2 |
 | Compression enabled (gzip/brotli) | 2 |
 | Cache headers on static resources | 2 |
 | CDN in use | 1 |
@@ -366,16 +269,12 @@ Even Googlebot, which does execute JavaScript, deprioritizes JS-rendered content
 
 ## IndexNow Protocol
 
-### What It Is
-IndexNow is an open protocol that allows websites to notify search engines instantly when content is created, updated, or deleted. Supported by Bing, Yandex, Seznam, and Naver. Google does NOT support IndexNow but monitors the protocol.
+IndexNow lets sites notify search engines instantly on content changes. Supported by Bing, Yandex, Seznam, Naver. ChatGPT and Bing Copilot both use Bing's index, so faster Bing indexing means faster AI visibility.
 
-### Why It Matters for GEO
-ChatGPT uses Bing's index. Bing Copilot uses Bing's index. Faster Bing indexing means faster AI visibility on two major platforms.
-
-### Implementation Check
-1. Check for IndexNow key file: `https://[domain]/.well-known/indexnow-key.txt` or similar
-2. Check if CMS has IndexNow plugin (WordPress: IndexNow plugin; many modern CMS platforms support it natively)
-3. If not implemented, recommend adding it with instructions
+### Check
+1. Look for key file: `https://[domain]/.well-known/indexnow-key.txt`
+2. Check if CMS has IndexNow plugin
+3. Recommend implementation if missing
 
 ---
 
@@ -394,17 +293,17 @@ ChatGPT uses Bing's index. Bing Copilot uses Bing's index. Faster Bing indexing 
 | **Total** | **100** | |
 
 ### Score Interpretation
-- **90-100**: Excellent — technically sound for both traditional SEO and GEO
-- **70-89**: Good — minor issues to address but fundamentally solid
-- **50-69**: Needs Work — significant technical debt impacting visibility
-- **30-49**: Poor — major issues blocking crawling, indexing, or AI visibility
-- **0-29**: Critical — fundamental technical failures requiring immediate attention
+- **90-100**: Excellent — technically sound for both SEO and GEO
+- **70-89**: Good — minor issues, fundamentally solid
+- **50-69**: Needs Work — significant technical debt
+- **30-49**: Poor — major issues blocking visibility
+- **0-29**: Critical — fundamental failures requiring immediate action
 
 ---
 
 ## Output Format
 
-Generate **GEO-TECHNICAL-AUDIT.md** with:
+Generate **GEO-TECHNICAL-AUDIT.md**:
 
 ```markdown
 # GEO Technical SEO Audit — [Domain]

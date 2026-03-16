@@ -1,6 +1,6 @@
 ---
 name: geo-llmstxt
-description: Analyzes and generates llms.txt files -- the emerging standard for helping AI systems understand website structure and content. Can validate existing llms.txt files or generate new ones from scratch by crawling the site.
+description: Analyzes and generates llms.txt files for websites following the emerging AI-readable site summary standard. Can validate existing files with scoring or generate new ones by crawling. Use when the user mentions llms.txt, wants to create or check an AI-readable site summary, or asks about helping LLMs understand a website.
 allowed-tools:
   - Read
   - Grep
@@ -10,147 +10,39 @@ allowed-tools:
   - Write
 ---
 
-# llms.txt Standard Analysis and Generation Skill
+# llms.txt Analysis and Generation
 
-## Purpose
+Handles the `llms.txt` standard -- a convention that lets websites provide structured guidance to AI systems about their content and structure, analogous to `robots.txt` but telling AI what IS most useful.
 
-This skill handles everything related to the `llms.txt` standard -- an emerging convention (proposed by Jeremy Howard in September 2024, gaining adoption through 2025-2026) that allows websites to provide structured guidance to AI systems about their content, structure, and key information. It is analogous to `robots.txt` (which tells crawlers what NOT to access) but instead tells AI systems what IS most useful to understand about the site.
+## Quick Start
 
-## Why llms.txt Matters
+1. [ ] Determine mode: **Analysis** (existing file) or **Generation** (new file)
+2. [ ] Fetch `[domain]/llms.txt` and `[domain]/llms-full.txt`
+3. [ ] **Analysis:** Validate format, assess quality, compare against site content, score and report
+4. [ ] **Generation:** Crawl site, prioritize pages, write descriptions, assemble file, validate
+5. [ ] Output report (`GEO-LLMSTXT-ANALYSIS.md` or `GEO-LLMSTXT-GENERATION.md`)
 
-AI language models face a fundamental challenge when processing websites: they must determine which pages are most important, what the site is about, and how content is organized -- typically by crawling many pages and inferring structure. `llms.txt` solves this by providing an explicit, machine-readable (and human-readable) summary.
-
-**Benefits of having a well-crafted llms.txt:**
-
-1. **Faster AI comprehension:** AI systems can understand your site's purpose and structure from a single file rather than crawling dozens of pages.
-2. **Controlled narrative:** You choose which pages and facts AI systems see first, shaping how they represent your brand.
-3. **Higher citation accuracy:** AI systems that consult llms.txt can cite the correct, authoritative page for each topic.
-4. **Reduced misrepresentation:** Key facts (pricing, features, locations) are stated explicitly, reducing AI hallucination about your business.
-5. **Early adopter advantage:** As of early 2026, fewer than 5% of websites have an llms.txt file, making it a differentiator.
+> Full format specification: [references/format-spec.md](references/format-spec.md)
 
 ---
 
-## The llms.txt Specification
-
-### File Location
-
-The file MUST be located at the root of the domain:
-```
-https://example.com/llms.txt
-```
-
-### Format Specification
-
-The file uses Markdown formatting with specific conventions:
+## Format Overview
 
 ```markdown
 # [Site Name]
 
-> [One-sentence description of what the site/business does. Keep under 200 characters.]
+> [One-sentence description. Under 200 characters.]
 
 ## Docs
 
-- [Page Title](https://example.com/page-url): Concise description of what this page covers and why it matters.
-- [Another Page](https://example.com/another-page): Description of content.
+- [Page Title](https://example.com/page): Description of what this page covers.
 
 ## Optional
 
-- [Less Critical Page](https://example.com/optional-page): Description.
+- [Less Critical Page](https://example.com/page): Description.
 ```
 
-### Detailed Format Rules
-
-**1. Title (Required)**
-```markdown
-# Site Name
-```
-- Must be the first line of the file.
-- Should be the official business/site name.
-- Use the H1 heading format (single `#`).
-
-**2. Description (Required)**
-```markdown
-> Brief description of the site/business
-```
-- Must appear immediately after the title.
-- Use Markdown blockquote format (`>`).
-- Keep under 200 characters.
-- Should clearly state what the business does and who it serves.
-- Avoid marketing fluff -- be factual and specific.
-
-**3. Main Sections (Required -- at least one)**
-
-Use H2 headings (`##`) to organize pages by category. Common section names:
-
-| Section Name | Purpose | Example Content |
-|---|---|---|
-| `## Docs` | Primary documentation or key pages | Product pages, service descriptions, core content |
-| `## Optional` | Secondary pages worth knowing about | Blog posts, supplementary resources |
-| `## API` | API documentation | API reference, authentication guides |
-| `## Blog` | Blog or news content | Recent/popular articles |
-| `## Products` | Product catalog | Product pages, pricing |
-| `## Services` | Service offerings | Service descriptions, process pages |
-| `## About` | Company information | About page, team, mission |
-| `## Resources` | Educational/reference content | Guides, tutorials, whitepapers |
-| `## Legal` | Legal documents | Terms of service, privacy policy |
-| `## Contact` | Contact information | Contact page, support channels |
-
-**4. Page Entries (Required)**
-
-Each entry follows the format:
-```markdown
-- [Page Title](URL): Description of page content
-```
-
-Rules for page entries:
-- **Title:** Use the actual page title or a clear descriptive title.
-- **URL:** Must be a full, absolute URL (not relative paths).
-- **Description:** 10-30 words describing what the page covers. Be specific about the information available.
-- **Order:** List pages in order of importance within each section.
-- **Limit:** Include 10-30 page entries total. Prioritize your most authoritative and useful pages.
-
-**5. Key Facts Section (Recommended)**
-
-```markdown
-## Key Facts
-- Founded in [year] by [founder(s)]
-- Headquarters: [City, Country]
-- [X] customers/users in [Y] countries
-- Key products: [Product A], [Product B], [Product C]
-- Industry: [Industry classification]
-```
-
-This section provides quick reference data that AI systems frequently need to answer user queries about your business.
-
-**6. Contact Section (Recommended)**
-
-```markdown
-## Contact
-- Website: https://example.com
-- Email: hello@example.com
-- Support: support@example.com
-- Phone: +1-555-123-4567
-- Address: 123 Main St, City, State, ZIP, Country
-```
-
----
-
-## llms-full.txt (Extended Version)
-
-In addition to `llms.txt`, sites can provide `/llms-full.txt` -- an extended version with more detail.
-
-**Differences from llms.txt:**
-
-| Feature | llms.txt | llms-full.txt |
-|---|---|---|
-| **Length** | Concise (50-150 lines) | Comprehensive (150-500+ lines) |
-| **Page entries** | 10-30 key pages | 30-100+ pages |
-| **Descriptions** | 10-30 words per entry | 30-100 words per entry, may include key facts from each page |
-| **Audience** | Quick AI comprehension | Deep AI analysis |
-| **Sections** | 3-6 sections | 8-15 sections |
-| **Key facts** | Business-level facts | Page-level facts and data points |
-
-Both files can coexist. AI systems check for `llms.txt` first, then may optionally load `llms-full.txt` for deeper understanding.
+Key rules: H1 title first, blockquote description second, H2 sections with `- [Title](absolute-URL): description` entries. Target 10-30 entries, 50-150 lines total. See [format-spec.md](references/format-spec.md) for section names, validation checklist, and llms-full.txt comparison.
 
 ---
 
@@ -162,174 +54,85 @@ When checking an existing llms.txt file:
 
 1. Use WebFetch to retrieve `[domain]/llms.txt`.
 2. Also check for `[domain]/llms-full.txt`.
-3. Record HTTP status code:
-   - **200:** File exists -- proceed to validation.
-   - **404:** File does not exist -- recommend generation.
-   - **403:** File exists but is blocked -- flag as misconfiguration.
-   - **301/302:** Redirect -- follow and note the redirect.
+3. Record HTTP status: 200 (proceed), 404 (recommend generation), 403 (flag misconfiguration), 301/302 (follow redirect).
 
 ### Step 2: Validate Format
 
-Check each structural element:
-
-| Element | Check | Severity if Missing |
-|---|---|---|
-| H1 Title | Present, matches business name | Critical |
-| Blockquote description | Present, under 200 chars, factual | High |
-| At least one H2 section | Present | Critical |
-| Page entries with URLs | At least 5 entries present | High |
-| URLs are absolute | All URLs use full https:// paths | High |
-| URLs are valid | All URLs return 200 status | Medium |
-| Descriptions present | Every entry has a description after the colon | Medium |
-| Key Facts section | Present with business information | Medium |
-| Contact section | Present with at least email | Low |
-| Reasonable length | 30-200 lines | Low |
-| No broken Markdown | Proper formatting throughout | Medium |
+Check against the validation checklist in [format-spec.md](references/format-spec.md). Key elements: H1 title, blockquote description, H2 sections, page entries with absolute URLs, descriptions after colons.
 
 ### Step 3: Assess Content Quality
 
-Rate the llms.txt on these dimensions:
+Rate on three dimensions:
 
-**Completeness (0-100):**
-- Does it cover all major site sections visible in the navigation?
-- Are the most important/highest-traffic pages included?
-- Is the Key Facts section present with accurate business data?
-- Does it include recent/updated content?
+**Completeness (0-100):** Covers all major site sections? Includes highest-traffic pages? Has Key Facts? Includes recent content?
 
-**Accuracy (0-100):**
-- Do descriptions accurately reflect page content?
-- Are URLs valid and pointing to the correct pages?
-- Are Key Facts verifiable and current?
-- Is the business description accurate?
+**Accuracy (0-100):** Descriptions match page content? URLs valid? Key Facts verifiable and current? Business description accurate?
 
-**Usefulness (0-100):**
-- Would an AI system understand the site's purpose from this file alone?
-- Are descriptions specific enough to differentiate pages?
-- Are the most citation-worthy pages highlighted?
-- Is the organization logical and intuitive?
+**Usefulness (0-100):** AI could understand the site from this alone? Descriptions differentiate pages? Citation-worthy pages highlighted? Logical organization?
 
-**Overall llms.txt Score** = (Completeness * 0.40) + (Accuracy * 0.35) + (Usefulness * 0.25)
+**Overall Score** = (Completeness x 0.40) + (Accuracy x 0.35) + (Usefulness x 0.25)
 
 ### Step 4: Compare Against Site Content
 
 1. Crawl the site's main navigation and sitemap.
 2. Identify important pages NOT listed in llms.txt.
-3. Check if any listed URLs are broken or redirected.
-4. Verify that the business description matches current homepage messaging.
-5. Flag stale entries (pages that have been significantly updated since the llms.txt was written).
+3. Check for broken or redirected URLs.
+4. Verify business description matches current homepage messaging.
+5. Flag stale entries.
 
 ---
 
 ## Generation Mode
 
-When creating a new llms.txt file from scratch:
+When creating a new llms.txt from scratch:
 
 ### Step 1: Site Discovery
 
-1. Fetch the homepage and extract:
-   - Site name (from `<title>`, `<meta property="og:site_name">`, or H1)
-   - Business description (from meta description or hero section)
-   - Main navigation links
-   - Footer links
+1. Fetch homepage -- extract site name (from `<title>`, `og:site_name`, or H1), business description, navigation links, footer links.
 2. Fetch `/sitemap.xml` to discover all public pages.
-3. Identify the site's primary business type (SaaS, E-commerce, Local, Publisher, Agency).
+3. Identify primary business type (SaaS, E-commerce, Local, Publisher, Agency).
 
 ### Step 2: Page Prioritization
 
-Categorize all discovered pages and select the most important ones:
+**Always include:** Homepage, About page, Pricing (if exists), top 3-5 product/service pages, Contact, Documentation landing page.
 
-**Always Include:**
-- Homepage
-- About / Company page
-- Pricing page (if exists)
-- Primary product/service pages (top 3-5)
-- Contact page
-- Documentation landing page (if exists)
+**Include if quality:** Top blog posts, case studies, key guides, FAQ, Careers (large companies).
 
-**Include if High Quality:**
-- Top blog posts (by apparent importance, recency, or comprehensiveness)
-- Case studies or customer stories
-- Key resource/guide pages
-- FAQ page
-- Careers page (for large companies)
-
-**Skip:**
-- Thin category/tag pages
-- Pagination pages
-- Login/signup pages
-- Legal boilerplate (unless specifically relevant)
-- Duplicate or near-duplicate content
-- Pages with minimal unique content
+**Skip:** Thin category/tag pages, pagination, login/signup, legal boilerplate, duplicates, minimal-content pages.
 
 ### Step 3: Write Descriptions
 
-For each selected page:
-
-1. Fetch the page content using WebFetch.
-2. Read the H1, meta description, and first 2-3 paragraphs.
-3. Write a description that:
-   - Is 10-30 words long
-   - States what information is on the page
-   - Mentions specific topics, data, or features covered
-   - Avoids marketing language ("best," "leading," "revolutionary")
-   - Uses factual, informative language
-
-**Good description examples:**
-- `Explains the three pricing tiers (Free, Pro, Enterprise) with feature comparison and annual/monthly costs.`
-- `Details the company's founding in 2018, team of 45 employees, and office locations in Austin and London.`
-- `Covers integration setup for Slack, Salesforce, and HubSpot with step-by-step guides and API endpoints.`
-
-**Bad description examples:**
-- `Our amazing pricing page!` (marketing language, no specifics)
-- `Learn more about our company.` (too vague)
-- `Click here for details.` (not descriptive)
+For each page, fetch content and write a 10-30 word description that states what information is on the page, mentions specific topics/data/features, and avoids marketing language.
 
 ### Step 4: Compile Key Facts
 
-Gather key business facts from the site:
-
-- Year founded
-- Founder name(s)
-- Headquarters location
-- Number of employees (if public)
-- Number of customers/users (if public)
-- Key products or services (list top 3-5)
-- Industry classification
-- Notable clients or partnerships (if public)
-- Key differentiators (what makes this business unique)
-- Recent milestones or achievements (last 12 months)
+Gather from the site: year founded, founders, HQ location, employee count, customer/user count, top 3-5 products/services, industry, notable clients, differentiators, recent milestones.
 
 ### Step 5: Assemble the File
-
-Construct the llms.txt following this template:
 
 ```markdown
 # [Site Name]
 
-> [One clear sentence: what the business does, who it serves, and its primary value proposition. Under 200 characters.]
+> [What the business does, who it serves, primary value. Under 200 chars.]
 
 ## Docs
 
-- [Most Important Page](https://example.com/page): Description covering the key content on this page.
-- [Second Page](https://example.com/page-2): Description of this page's content and value.
-- [Third Page](https://example.com/page-3): What users and AI systems will find here.
+- [Most Important Page](https://example.com/page): Key content description.
+- [Second Page](https://example.com/page-2): Content description.
 
 ## Products
 
-- [Product A](https://example.com/product-a): Core features, target users, and pricing model for Product A.
-- [Product B](https://example.com/product-b): What Product B does and how it differs from Product A.
+- [Product A](https://example.com/product-a): Features, target users, pricing model.
 
 ## Resources
 
-- [Guide Title](https://example.com/guide): Comprehensive guide covering [topic] with [X] sections and practical examples.
-- [Blog Post](https://example.com/blog/post): Analysis of [topic] with original data from [source].
+- [Guide Title](https://example.com/guide): Guide covering [topic] with practical examples.
 
 ## Key Facts
 
 - Founded in [year] by [name(s)]
 - Headquartered in [City, Country]
-- [Specific metric: e.g., "Serves 10,000+ businesses in 40 countries"]
-- [Key differentiator: e.g., "Only platform offering real-time X and Y integration"]
+- [Specific metric]
 - Industry: [Classification]
 
 ## Contact
@@ -339,20 +142,19 @@ Construct the llms.txt following this template:
 - Support: [support URL or email]
 ```
 
-### Step 6: Validate the Generated File
+### Step 6: Validate
 
-Before outputting:
-1. Verify all URLs are reachable (200 status).
-2. Confirm total entry count is between 10-30.
-3. Check that no description exceeds 50 words.
-4. Verify the overall file length is 50-150 lines.
-5. Ensure Markdown formatting is clean and consistent.
+1. Verify all URLs return 200.
+2. Confirm 10-30 total entries.
+3. Check no description exceeds 50 words.
+4. Verify file is 50-150 lines.
+5. Ensure clean Markdown formatting.
 
 ---
 
 ## Output Format
 
-### For Analysis Mode
+### Analysis Mode
 
 Generate `GEO-LLMSTXT-ANALYSIS.md`:
 
@@ -392,41 +194,36 @@ Generate `GEO-LLMSTXT-ANALYSIS.md`:
 
 ## Missing Pages
 
-These important pages were found on the site but not in llms.txt:
-
 1. [Page Title](URL) -- [Why it should be included]
-2. [Page Title](URL) -- [Why it should be included]
 
 ## Improvement Recommendations
 
 1. [Specific recommendation]
-2. [Specific recommendation]
-3. [Specific recommendation]
 
 ## Suggested Updated llms.txt
 
-[Complete rewritten llms.txt file if significant improvements are needed]
+[Complete rewritten llms.txt if significant improvements needed]
 ```
 
-### For Generation Mode
+### Generation Mode
 
-Output the complete `llms.txt` file content, ready to be saved to the site's root directory. Also output a brief `GEO-LLMSTXT-GENERATION.md` report explaining:
-- How many pages were discovered and how many were selected
-- The prioritization rationale
-- Any pages that were borderline (might add later)
-- Recommended update frequency (e.g., monthly for active blogs, quarterly for stable sites)
+Output the complete `llms.txt` file content ready for deployment. Also output `GEO-LLMSTXT-GENERATION.md` covering:
+- Pages discovered vs. selected
+- Prioritization rationale
+- Borderline pages to consider adding later
+- Recommended update frequency
 
 ---
 
-## Best Practices Reference
+## Best Practices
 
-1. **Update regularly.** If your site publishes weekly blog posts, update llms.txt monthly. If your product changes quarterly, update after each release.
-2. **Lead with your strongest content.** The first entries in each section should be your most authoritative, comprehensive pages.
-3. **Be specific in descriptions.** "Comprehensive 3,000-word guide to React Server Components with code examples" is far more useful than "React guide."
-4. **Include your differentiators.** If your site has unique data, original research, or exclusive features, highlight these in descriptions and Key Facts.
-5. **Keep it concise.** The llms.txt should be scannable in under 60 seconds. Save detail for llms-full.txt.
-6. **Use absolute URLs.** Always include the full `https://` URL, never relative paths.
-7. **Test after deployment.** After uploading, verify the file is accessible at `https://yourdomain.com/llms.txt` with no redirects.
-8. **Coordinate with robots.txt.** Ensure pages listed in llms.txt are not blocked in robots.txt for AI crawlers.
-9. **Mirror your site structure.** Section names in llms.txt should roughly correspond to your main navigation categories.
-10. **Avoid sensitive pages.** Do not include internal tools, admin panels, or pages with sensitive information.
+1. **Update regularly.** Monthly for active blogs, quarterly for stable sites.
+2. **Lead with strongest content.** Most authoritative pages first in each section.
+3. **Be specific in descriptions.** "3,000-word guide to React Server Components with code examples" beats "React guide."
+4. **Highlight differentiators.** Unique data, original research, exclusive features.
+5. **Keep it concise.** Scannable in under 60 seconds. Save detail for llms-full.txt.
+6. **Use absolute URLs.** Always full `https://` paths.
+7. **Test after deployment.** Verify accessible at `https://domain.com/llms.txt` with no redirects.
+8. **Coordinate with robots.txt.** Listed pages must not be blocked for AI crawlers.
+9. **Mirror site structure.** Section names should correspond to main navigation.
+10. **Avoid sensitive pages.** No internal tools, admin panels, or sensitive information.
